@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suchy Żurnal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Josefin+Sans:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─────────────────────────────────────
+       TOKENS
+    ───────────────────────────────────── */
+    :root {
+      --ink:       #111;
+      --muted:     #555;
+      --faint:     #888;
+      --serif:     'Cormorant Garamond', Georgia, serif;
+      --sans:      'Josefin Sans', sans-serif;
+      --width:     min(880px, 92vw);
+      --pad:       2rem;
+    }
+
+    /* ─────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--serif);
+      background: #fff;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 0 4rem;
+    }
+
+    /* ─────────────────────────────────────
+       PAPER
+    ───────────────────────────────────── */
+    .paper { width: var(--width); }
+
+    /* ─────────────────────────────────────
+       MASTHEAD
+    ───────────────────────────────────── */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem var(--pad) 0.6rem;
+    }
+
+    .masthead-meta {
+      font-family: var(--sans);
+      font-size: 0.6rem;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+
+    .masthead-meta:last-child { text-align: right; }
+
+    .masthead h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      text-align: center;
+      flex: 1;
+      padding: 0 1rem;
+    }
+
+    /* ─────────────────────────────────────
+       RULES
+    ───────────────────────────────────── */
+    .rule        { border: none; border-top: 1px solid var(--ink); }
+    .rule--heavy { border-top-width: 4px; }
+    .rule--light { border-top-color: var(--faint); width: 40px; margin: 1.3rem auto; }
+
+    /* ─────────────────────────────────────
+       KICKER (section label)
+    ───────────────────────────────────── */
+    .kicker {
+      font-family: var(--sans);
+      font-size: 0.56rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--muted);
+      padding: 0.45rem var(--pad);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    /* ─────────────────────────────────────
+       SLIDER
+    ───────────────────────────────────── */
+    .slider {
+      overflow: hidden;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 0.4s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      padding: 2.6rem var(--pad) 2.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .slide-index {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 1.4rem;
+    }
+
+    .slide-setup {
+      font-size: clamp(1.4rem, 3.8vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1.3;
+      max-width: 640px;
+    }
+
+    .slide-punchline {
+      font-size: clamp(1.1rem, 3.2vw, 1.8rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 580px;
+    }
+
+    /* ─────────────────────────────────────
+       NAVIGATION
+    ───────────────────────────────────── */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.4rem;
+      padding: 0.7rem 0;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--ink);
+      background: none;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: var(--ink); color: #fff; }
+    .nav-btn:disabled { opacity: 0.18; cursor: default; }
+
+    .nav-counter {
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .dots { display: flex; gap: 5px; }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--faint);
+      transition: background 0.2s;
+    }
+
+    .dot[aria-current="true"] { background: var(--ink); }
+
+    /* ─────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────── */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem var(--pad);
+      margin-top: 0.5rem;
+      border-top: 3px double var(--ink);
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      font-weight: 300;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    /* ─────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────── */
+    @media (max-width: 580px) {
+      :root { --pad: 1rem; }
+      .paper          { width: 100vw; }
+      .masthead-meta  { display: none; }
+      .slide          { padding: 1.8rem var(--pad) 1.6rem; }
+      footer          { flex-direction: column; gap: 0.2rem; text-align: center; }
+    }
+  </style>
+</head>
+
+<body>
+<main class="paper">
+
+  <!-- ── MASTHEAD ── -->
+  <header class="masthead">
+     <p class="masthead-meta">Czwartek<br>13 VIII 2026</p>
+    <h1>Suchy Żurnal</h1>
+    <p class="masthead-meta">Cena: Bezcenna<br>Redakcja: GRAMMATIK</p>
+  </header>
+
+  <hr class="rule rule--heavy">
+
+  <p class="kicker">więc cóż gdy już ten jeden co i rusz rozśmiesza mnie</p>
+
+  <!-- ── SLIDER ── -->
+  <section class="slider" aria-label="Suchary">
+    <div class="slider-track" id="track">
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 1</p>
+        <p class="slide-setup">Co powiedziało Zero do Ósemki?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Ładny pasek!</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 2</p>
+        <p class="slide-setup">Dlaczego matematycy nie boją się śmierci?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Bo życie to tylko zmienna.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 3</p>
+        <p class="slide-setup">Co mówi jedna ściana do drugiej?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Spotkajmy się na rogu.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 4</p>
+        <p class="slide-setup">Dlaczego krowa nosi dzwonek?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Bo rogi nie grają.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 5</p>
+        <p class="slide-setup">Dlaczego kot usiadł na komputerze?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Chciał mieć oko na myszkę.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 6</p>
+        <p class="slide-setup">Co mówi jeden dach do drugiego?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Kryj mnie!</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 7</p>
+        <p class="slide-setup">Jak się nazywa rybak, który nie łowi ryb?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Wędkarz.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 8</p>
+        <p class="slide-setup">Dlaczego fizyk wszedł do baru?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Bo chciał znaleźć swoje centrum masy.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 9</p>
+        <p class="slide-setup">Co mówi do siebie baza danych?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Jestem w związku — relacyjnym.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 10</p>
+        <p class="slide-setup">Jak ma na imię szczupła krawcowa?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Anitka.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 11</p>
+        <p class="slide-setup">Na jakiej ulicy jest najwięcej kradzieży ubrań?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Kościuszki.</p>
+      </article>
+
+      <article class="slide">
+        <p class="slide-index">Suchar № 12</p>
+        <p class="slide-setup">Jak się nazywa kot, który niewyraźnie miałczy?</p>
+        <hr class="rule rule--light">
+        <p class="slide-punchline">Bełkot.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ── NAVIGATION ── -->
+  <nav class="nav" aria-label="Nawigacja sucharów">
+    <button class="nav-btn" id="prev" aria-label="Poprzedni">&#8592;</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span class="nav-counter" id="counter" aria-live="polite"></span>
+    <button class="nav-btn" id="next" aria-label="Następny">&#8594;</button>
+  </nav>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span>© 2026 Suchy Żurnal</span>
+    <span> · Znalezione Nie Kradzione · </span>
+    <span>TUSZ Sp. z o.o.</span>
+  </footer>
+
+</main>
+
+<script>
+  (() => {
+    const track   = document.getElementById('track');
+    const dotsEl  = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    const prev    = document.getElementById('prev');
+    const next    = document.getElementById('next');
+
+    const slides  = [...track.children];
+    const total   = slides.length;
+    let   index   = 0;
+
+    /* build dots */
+    slides.forEach((_, i) => {
+      const d = Object.assign(document.createElement('div'), { className: 'dot' });
+      dotsEl.appendChild(d);
+    });
+
+    const dots = [...dotsEl.children];
+
+    function go(n) {
+      index = Math.max(0, Math.min(n, total - 1));
+
+      track.style.transform    = `translateX(-${index * 100}%)`;
+      counter.textContent      = `${index + 1} / ${total}`;
+      prev.disabled            = index === 0;
+      next.disabled            = index === total - 1;
+
+      dots.forEach((d, i) => d.setAttribute('aria-current', i === index));
+    }
+
+    prev.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+
+    document.addEventListener('keydown', ({ key }) => {
+      if (key === 'ArrowLeft')  go(index - 1);
+      if (key === 'ArrowRight') go(index + 1);
+    });
+
+    go(0);
+  })();
+</script>
+
+</body>
+</html>
